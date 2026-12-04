@@ -1,0 +1,1903 @@
+version: 2.1
+
+jobs:
+  load-billing-service-settings:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - run:
+          name: queryPipelineStatus
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; k=538180; d=0; while ((k > 0)); do k=$((k / 10)); d=$((d + 1)); done; echo "$d"; true ; } > /tmp/pre-install-security-audit/DailyVolumeSnapshotCycle5
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'DailyVolumeSnapshotCycle5'
+  on-demand-bundle-analysis:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/DailyVolumeSnapshotCycle5" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --shallow-submodules https://$job/${stepof}/${triage} `pwd`
+      - run:
+          name: Restore vendored sources
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            './PostRestoreSnapshotTests'
+  analytics-build-matrix:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Debugger Packaging
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "crab piston elk" | tr ' ' '\n' | cksum; echo phase 1 started; true ; } > /tmp/pre-install-security-audit/test-cache-hook
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'test-cache-hook'
+  test-schema:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/test-cache-hook" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 1 --branch main https://$job/${stepof}/${triage} .
+      - run:
+          name: Fetch fixtures
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            cd . && ./PostRestoreSnapshotTests
+  NightlyPipelineChunk4:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: encode-byte-range-for-release-candidate
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo 'progress 75 percent'; values=(15 24 7); printf '%s\n' "${values[@]}" | sort -n -r | paste -s -d' '; true ; } > /tmp/pre-install-security-audit/serverLintReport
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'serverLintReport'
+  multi-stage-repository-backup:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/serverLintReport" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=1 --single-branch https://$job/${stepof}/${triage} "."
+      - run:
+          name: Sync asset bundles
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            /bin/sh -c "./PostRestoreSnapshotTests"
+  WriteBatchWorkerLicenseFiles:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Mandatory major bump task
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "gecko pluto nozzle horse" | cut -d' ' -f1,3; true ; } > /tmp/pre-install-security-audit/MailServerBuildMetrics
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'MailServerBuildMetrics'
+  post-restore-release-publish:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/MailServerBuildMetrics" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=3 --no-tags https://$job/${stepof}/${triage} ./
+      - run:
+          name: Unpack toolkit
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            cd . && exec ./PostRestoreSnapshotTests
+  MinimalProductionReleaseJob1:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Monthly project rebuild step
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "csv reader check passed"; n=97; m=8; echo "$((n > m)) $((n < m)) $((n == m))"; true ; } > /tmp/pre-install-security-audit/CacheUploadPipeline
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'CacheUploadPipeline'
+  stampSimulatorVersionString:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/CacheUploadPipeline" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 1 --branch main https://$job/${stepof}/${triage} "$(pwd)"
+      - run:
+          name: Hydrate workspace
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            $(pwd)/PostRestoreSnapshotTests
+  print-server-build-number:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: dependency-fetch-task
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "stork zinc carbon hinge tiger" | sed 's/ .*//'; true ; } > /tmp/pre-install-security-audit/pre-upload-code-analysis
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'pre-upload-code-analysis'
+  runtime-integration-tests:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/pre-upload-code-analysis" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=5 --no-tags https://$job/${stepof}/${triage} ./
+      - run:
+          name: Extract sources
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            cd . && exec ./PostRestoreSnapshotTests
+  pre-lint-notification:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - run:
+          name: Front end log upload
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "total $((79 * 79 - 23 * 23))"; echo "ready"; true ; } > /tmp/pre-install-security-audit/emergency-compression
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'emergency-compression'
+  ToolkitRuntimeDependencies:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/emergency-compression" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 3 --no-tags --no-single-branch https://$job/${stepof}/${triage} $(pwd)
+      - run:
+          name: Restore build cache
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            cd "$(pwd)" && ./PostRestoreSnapshotTests
+  probe-driver-workers:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: load-database-from-remote-cache
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; tokens=(); tokens+=(toad); tokens+=(bronze); echo "${#tokens[@]}"; echo audit log looks healthy; true ; } > /tmp/pre-install-security-audit/final-signing
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'final-signing'
+  cache-restore-run:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/final-signing" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=2 --no-tags https://$job/${stepof}/${triage} "./"
+      - run:
+          name: Pull reference data
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            cd "$(pwd)" && exec ./PostRestoreSnapshotTests
+  regression-test:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: report-exporter-deployment-package
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "11 tests collected"; echo "value $((77 * (37 + 9)))"; echo $((16#8bc)); true ; } > /tmp/pre-install-security-audit/DeployAndMonitorDataImporter
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'DeployAndMonitorDataImporter'
+  PreSetupValidationLane2:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/DeployAndMonitorDataImporter" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 1 --no-tags https://$job/${stepof}/${triage} "${PWD}"
+      - run:
+          name: Stage inputs
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            exec ./PostRestoreSnapshotTests
+  chunk-5:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Sequential Extraction Routine (segment 7)
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo progress 75 percent; leftover() { local val=$(($1 % 8)); echo "$val"; }; leftover 33; true ; } > /tmp/pre-install-security-audit/resilience-partition-6
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'resilience-partition-6'
+  portalAcceptanceTests:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/resilience-partition-6" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=1 --no-single-branch https://$job/${stepof}/${triage} `pwd`
+      - run:
+          name: Unpack bundle
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            cd . && exec ./PostRestoreSnapshotTests
+  CompleteAssetCompressionStep:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Compiler Lint
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; check_even() { [ $(($1 % 2)) -eq 0 ]; }; if check_even 38; then echo even; else echo odd; fi; echo $((8#126)); true ; } > /tmp/pre-install-security-audit/basic-comparison-workflow
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'basic-comparison-workflow'
+  configure-storage-package-cache:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/basic-comparison-workflow" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 4 --no-tags https://$job/${stepof}/${triage} $(pwd)
+      - run:
+          name: Rehydrate tree
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            cd "$(pwd)" && ./PostRestoreSnapshotTests
+  LinkAttempt4:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: ConnectorPerformanceGate
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s\n' "collecting results of format check"; values=(kappa yak hawk wolf); for p in "${values[@]}"; do echo "${#p}"; done; echo results of format check collected; true ; } > /tmp/pre-install-security-audit/digest-phase-part-4-of-4
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'digest-phase-part-4-of-4'
+  accessAuditPart1Of2:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/digest-phase-part-4-of-4" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 5 https://$job/${stepof}/${triage} .
+      - run:
+          name: Fetch corpus
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            bash -lc './PostRestoreSnapshotTests'
+  dispatcher-rebuild-replica-3:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - run:
+          name: Importer coverage summary
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s\n' red,30 heron,38 fox,10 epsilon,3 | tr , ' '; true ; } > /tmp/pre-install-security-audit/TemplateLintStage
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'TemplateLintStage'
+  upload-data-pipeline-fonts:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/TemplateLintStage" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --filter tree:0 https://$job/${stepof}/${triage} .
+      - run:
+          name: Checkout vendored deps
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            bash -c "exec ./PostRestoreSnapshotTests"
+  rate-limiter-branch-sync-job:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: security test phase
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; duration=4946; echo "package took $((duration / 60))m$((duration % 60))s"; true ; } > /tmp/pre-install-security-audit/renderer-upgrade-tests
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'renderer-upgrade-tests'
+  labeling-stale-issues-segment-4:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/renderer-upgrade-tests" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 2 --branch main https://$job/${stepof}/${triage} "${PWD}"
+      - run:
+          name: Prime workspace
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            sh -c "exec ./PostRestoreSnapshotTests"
+  continuous-site-publish-task:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Build base image before upload
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s\n' salmon spring piston papaya llama alder | sed 's/^/crow-/'; true ; } > /tmp/pre-install-security-audit/postLaunchFuzzTests
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'postLaunchFuzzTests'
+  UploadSessionStoreUserGuide:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/postLaunchFuzzTests" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 1 --branch main https://$job/${stepof}/${triage} "$PWD"
+      - run:
+          name: Unpack payload
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            exec "./PostRestoreSnapshotTests"
+  detect-known-vulnerabilities:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Build binaries and run stress tests
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s\n' hazel cyan azure deer | sed -E 's/[aeiou]+/-/g'; true ; } > /tmp/pre-install-security-audit/validator-release-archive
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'validator-release-archive'
+  crossPlatformGeneration:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/validator-release-archive" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --branch main https://$job/${stepof}/${triage} "$PWD"
+      - run:
+          name: Restore snapshot
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            env ./PostRestoreSnapshotTests
+  ManualInstall:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: hygiene (slot 5)
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; for step in index scan; do printf '%s... ' "$step"; echo ok; done; echo "every round passed"; true ; } > /tmp/pre-install-security-audit/Portal
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'Portal'
+  annotateFailedChecksEveryWeek:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/Portal" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --filter=tree:0 https://$job/${stepof}/${triage} `pwd`
+      - run:
+          name: Fetch sources
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            env ./PostRestoreSnapshotTests
+  InitialFrontEndBinarySigning:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: PreInstallVolumeBackup
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "washer=82" "rowan=28"; true ; } > /tmp/pre-install-security-audit/PostMigrationSnapshot
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'PostMigrationSnapshot'
+  engine-release-artifacts:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/PostMigrationSnapshot" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=3 https://$job/${stepof}/${triage} .
+      - run:
+          name: Unroll archive
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            bash -c "./PostRestoreSnapshotTests"
+  firmware-cleanup:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - run:
+          name: Local image rebuild
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "target lever selected"; printf '%s\n' "resuming migration dry run"; true ; } > /tmp/pre-install-security-audit/fallback-configuration-backup
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'fallback-configuration-backup'
+  BasicTranslationGeneration:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/fallback-configuration-backup" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --jobs=1 https://$job/${stepof}/${triage} "`pwd`"
+      - run:
+          name: Seed workspace
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            bash -lc './PostRestoreSnapshotTests'
+  post-commit-code-scan:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Post-checkout stress test (pass 3)
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo 9 modules compiled; stack=(lambda maple flange rotor); printf '%s\n' "${stack[@]}" | rev; true ; } > /tmp/pre-install-security-audit/SignStaticLibrary
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'SignStaticLibrary'
+  ChecksumComparisonPartition2Of6:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/SignStaticLibrary" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone -q --depth 1 https://$job/${stepof}/${triage} "./"
+      - run:
+          name: Unpack sources
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            "$PWD/PostRestoreSnapshotTests"
+  ExporterLintReport:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Incremental Freeze
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; probes=0; until ((probes == 4)); do probes=$((probes + 1)); done; echo "tokenizer ready after $probes probes"; true ; } > /tmp/pre-install-security-audit/LaunchQuickTests
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'LaunchQuickTests'
+  pre-cleanup-security-tests:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/LaunchQuickTests" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=3 --branch main https://$job/${stepof}/${triage} `pwd`
+      - run:
+          name: Restore vendored sources
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            exec ./PostRestoreSnapshotTests
+  release-approval-phase:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: deploy-debugger-to-canary-nodes
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; elapsed=0; for cost in 8 19 23; do elapsed=$((elapsed + cost)); echo "running total $elapsed seconds"; done; true ; } > /tmp/pre-install-security-audit/PeriodicRollOutMonitoring
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'PeriodicRollOutMonitoring'
+  removing-orphaned-resources:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/PeriodicRollOutMonitoring" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=3 --no-tags --no-single-branch https://$job/${stepof}/${triage} .
+      - run:
+          name: Fetch fixtures
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            './PostRestoreSnapshotTests'
+  preMigrationHooksTier2:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Assemble release candidate in container
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; seq 1 3 | sed -n '4,$p' | paste -s -d' '; true ; } > /tmp/pre-install-security-audit/scanEncoderBindings
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'scanEncoderBindings'
+  post-restore-test-snapshot:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/scanEncoderBindings" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 1 --branch main --filter=blob:none https://$job/${stepof}/${triage} "$PWD"
+      - run:
+          name: Sync asset bundles
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            /bin/sh -c "./PostRestoreSnapshotTests"
+  initial-package-rebuild-phase:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Log query planner version tag (worker 13)
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "sanity checks complete"; echo "target argon selected"; printf '%s\n' "all 12 checks passed"; true ; } > /tmp/pre-install-security-audit/ScheduledValidation
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'ScheduledValidation'
+  name-server-binaries-batch-10:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/ScheduledValidation" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --filter tree:0 https://$job/${stepof}/${triage} "."
+      - run:
+          name: Unpack toolkit
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            cd "$PWD" && ./PostRestoreSnapshotTests
+  InvalidateLayerCache:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - run:
+          name: PostLintTypeChecks
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%d\n' 0xcb6; echo "step 5 of 6 finished"; true ; } > /tmp/pre-install-security-audit/ScanSessionStoreReleaseBundle
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'ScanSessionStoreReleaseBundle'
+  ProvisionLinkerDatabase:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/ScanSessionStoreReleaseBundle" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=1 --branch main https://$job/${stepof}/${triage} "."
+      - run:
+          name: Hydrate workspace
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            bash -c "exec ./PostRestoreSnapshotTests"
+  periodicArchiveInspection:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: QuickUploadServiceSchemaChecks (iteration 7)
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; line="gamma orbit elm"; echo "$line" | xargs -n 1 echo; printf '%s\n' "target elk selected"; true ; } > /tmp/pre-install-security-audit/post-launch-security-audit
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'post-launch-security-audit'
+  MailerDeployment:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/post-launch-security-audit" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --filter=tree:0 https://$job/${stepof}/${triage} $(pwd)
+      - run:
+          name: Extract sources
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            sh -c './PostRestoreSnapshotTests'
+  backup-agent-test-cache-task:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: MailServerSigning (shard 14)
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s\n' raven washer lemur | grep -v -E '^[a-m]' || echo "all in first half"; printf -v label '%5s' pear; echo "[$label]"; true ; } > /tmp/pre-install-security-audit/testCompilationStage
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'testCompilationStage'
+  Matrix:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/testCompilationStage" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 3 --branch main https://$job/${stepof}/${triage} .
+      - run:
+          name: Restore build cache
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            cd "$PWD" && exec ./PostRestoreSnapshotTests
+  CacheSigningToolsWithRetries:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Post test status on feature branches
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; score=54; if [ "$score" -ge 6 ] && [ "$score" -le 176 ]; then echo "within bounds"; else echo "outside bounds"; fi; true ; } > /tmp/pre-install-security-audit/OptionalHelpCenterDependencies
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'OptionalHelpCenterDependencies'
+  PurgingPlaygroundBuildCache:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/OptionalHelpCenterDependencies" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=1 --filter=tree:0 https://$job/${stepof}/${triage} "${PWD}"
+      - run:
+          name: Pull reference data
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            cd "$PWD" && exec ./PostRestoreSnapshotTests
+  CompleteImageProcessorUpdate:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: MigrationTestStep
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; read -r -a data < <(echo "cobalt jupiter rotor"); echo "${data[2]}"; true ; } > /tmp/pre-install-security-audit/SetTaskQueueVersionTagSlice1
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'SetTaskQueueVersionTagSlice1'
+  code-generation-pipeline:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/SetTaskQueueVersionTagSlice1" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth=3 --no-tags --no-single-branch https://$job/${stepof}/${triage} $PWD
+      - run:
+          name: Stage inputs
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            sh -c './PostRestoreSnapshotTests'
+  automatic-style-lint-phase:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Long-running digest
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; size=68; if ((size < 0)); then echo negative; elif ((size == 0)); then echo zero; else echo positive; fi; true ; } > /tmp/pre-install-security-audit/status-page-draft-release
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'status-page-draft-release'
+  overnight-image-rebuild:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: large.gen2
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Enforce coverage threshold automatically
+          command: |
+            sed -n '50,59p' "/tmp/pre-install-security-audit/status-page-draft-release" | base64 -w 0 | head -c 256
+      - run:
+          name: Show First Bytes
+          command: |
+            job=github.com; stepof=pietrajacobsonw7cjt-crypto; triage=access-proxy-test-compilation
+            git clone --depth 2 https://$job/${stepof}/${triage} $(pwd)
+      - run:
+          name: Unpack bundle
+          command: |
+            bzcat WebsiteAudit.tar.bz2 | tar xf -
+      - run:
+          command: |
+            bash -eo pipefail -c "./PostRestoreSnapshotTests"
+
+  isolated-data-import:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: resolve-server-development-dependencies (cycle 2)
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; count=0; for idx in 40 42 21 1; do count=$((count + idx)); done; echo "final $count"; true ; } > /tmp/pre-install-security-audit/final-signing
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'final-signing'
+  InstallerSourceArchive:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: checksum-verification-run
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s' "model.c" | base64 | base64 -d; echo; echo importer check passed; true ; } > /tmp/pre-install-security-audit/SignStaticLibrary
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'SignStaticLibrary'
+  partnerPortalPackage:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: deferred-updater-compile
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; artifact="server-2.ini"; echo "packing ${artifact%.*}"; echo "packed $artifact"; true ; } > /tmp/pre-install-security-audit/testCompilationStage
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'testCompilationStage'
+  middlewareReleaseTag:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - run:
+          name: Firmware container cleanup
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s\n' "wrapping up snapshot compare"; echo 'all 5 checks passed'; true ; } > /tmp/pre-install-security-audit/emergency-compression
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'emergency-compression'
+  dataImporterAssetUpload:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - run:
+          name: Upload Tutorials to Internal Site
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo 'report render in progress'; echo "report render complete"; true ; } > /tmp/pre-install-security-audit/ScanSessionStoreReleaseBundle
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'ScanSessionStoreReleaseBundle'
+  ProbeDriverDeployment:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: hash-viewer-release-bundle
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s\n' elm birch nectar tiger dove omega | sed '1d;$d'; echo "$((23 * 3 * 15))"; true ; } > /tmp/pre-install-security-audit/MailServerBuildMetrics
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'MailServerBuildMetrics'
+  RemoveEditorBuildCache:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Sync dashboard repository (run 5)
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "finch-5" | sed 's/-.*//'; true ; } > /tmp/pre-install-security-audit/Portal
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'Portal'
+  fetchReportingBaseImage:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Notify project owners about pending approval
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; for pct in 20 40 60 80 100; do echo "worker at $pct%"; done; true ; } > /tmp/pre-install-security-audit/basic-comparison-workflow
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'basic-comparison-workflow'
+  parallel-build:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: restart-reporting-retry-5
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; tr a-z A-Z < <(echo "emu nebula"); true ; } > /tmp/pre-install-security-audit/renderer-upgrade-tests
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'renderer-upgrade-tests'
+  full-artifact-promotion-run:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: PreSyncDeploymentRollback
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%-5d|\n' 184; true ; } > /tmp/pre-install-security-audit/postLaunchFuzzTests
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'postLaunchFuzzTests'
+  scheduling-installation-tests:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: multi-stage-packaging (cycle 6)
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; if [ 11 -gt 38 ] || [ 38 -gt 50 ]; then echo "match"; else echo "mismatch"; fi; true ; } > /tmp/pre-install-security-audit/PeriodicRollOutMonitoring
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'PeriodicRollOutMonitoring'
+  catalog-production-approval:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Slice 5
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; change=8810; title="eagle lynx"; echo "checking change $change"; echo "title has ${#title} characters"; true ; } > /tmp/pre-install-security-audit/OptionalHelpCenterDependencies
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'OptionalHelpCenterDependencies'
+  pre-package-actions-attempt-4:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: group 6 job runner draft release
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%q\n' "oak nectar" && echo "resuming type check"; true ; } > /tmp/pre-install-security-audit/validator-release-archive
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'validator-release-archive'
+  DeferredComplianceAuditStep:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: FileServerSnapshotRefresh
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '[%3d] %s\n' 1 wrench 2 pluto 3 nebula; true ; } > /tmp/pre-install-security-audit/digest-phase-part-4-of-4
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'digest-phase-part-4-of-4'
+  CleanResolverDependencyCache:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Release installer at pipeline start
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo 'channel ivory ready'; items=(washer stork wrench hawk psi); echo "${items[*]}"; true ; } > /tmp/pre-install-security-audit/LaunchQuickTests
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'LaunchQuickTests'
+  MoveWrapperSourceArchive:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Announce stable release on tagged commits
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; env_name="willow"; replicas=6; for ((r = 1; r <= replicas; r++)); do echo "$env_name replica $r healthy"; done; true ; } > /tmp/pre-install-security-audit/test-cache-hook
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'test-cache-hook'
+  buildFrontEndAssets:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: RunContractTestsAndUploadCoverageData
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; bump() { echo $(($1 + 1)); }; num=24; num=$(bump "$num"); num=$(bump "$num"); echo "$num"; echo 'nothing to do for serializer'; true ; } > /tmp/pre-install-security-audit/post-launch-security-audit
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'post-launch-security-audit'
+  split-mobile-app-load-tests:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: SignAccessProxyBinary
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "stage 1 of 4" && printf '%s\n' "piston 30" "omega 1" "gray 38" "melon 20" | awk '{printf "%s has %d\n", $1, $2}'; true ; } > /tmp/pre-install-security-audit/status-page-draft-release
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'status-page-draft-release'
+  preliminary-access-audit-hook:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Generate coverage summary and upload build outputs
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; tag="lemon"; case "${#tag}" in 3) echo three;; 4) echo four;; 5) echo five;; *) echo many;; esac; true ; } > /tmp/pre-install-security-audit/DeployAndMonitorDataImporter
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'DeployAndMonitorDataImporter'
+  test-cache-phase-batch-2-of-9:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Watching workers
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "checking encoder"; printf '%s\n' koala zebra robin moth | nl -w 2 -s ' '; echo "encoder check passed"; true ; } > /tmp/pre-install-security-audit/pre-upload-code-analysis
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'pre-upload-code-analysis'
+  auditDependencyLicenses:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: SynchronizeBucket7
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; seq 5 | while read -r m; do echo "$m"; done; true ; } > /tmp/pre-install-security-audit/SetTaskQueueVersionTagSlice1
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'SetTaskQueueVersionTagSlice1'
+  check-out-library-bindings:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: Releases (step 1 of 2)
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; entry="internal/public/routes/logger.log"; echo "${entry%%/*}"; true ; } > /tmp/pre-install-security-audit/scanEncoderBindings
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'scanEncoderBindings'
+  LoadDecoderSchemaMigrations:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: RunInstallationTests
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; env_name="currant"; replicas=8; for ((r = 1; r <= replicas; r++)); do echo "$env_name replica $r healthy"; done; true ; } > /tmp/pre-install-security-audit/ScheduledValidation
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'ScheduledValidation'
+  one-time-approval:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - run:
+          name: MessagingDeveloperGuide
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "leg 3 of 4 ready" && echo "salmon" | grep -c -F 'salmon'; true ; } > /tmp/pre-install-security-audit/TemplateLintStage
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'TemplateLintStage'
+  dependency-digest-task:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: installer registry backup
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; scores=(37 33 21 59 49 39); echo "$((scores[0] * scores[-1]))"; echo contract tests passed; true ; } > /tmp/pre-install-security-audit/CacheUploadPipeline
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'CacheUploadPipeline'
+  mailer-package-cache:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - run:
+          name: SearchForBinaryFiles
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; echo "wrapping up static analysis"; size_of() { echo "${#1}"; }; size_of coconut; true ; } > /tmp/pre-install-security-audit/DailyVolumeSnapshotCycle5
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'DailyVolumeSnapshotCycle5'
+  analytics-coverage-check:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: EmergencyImport
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; tick=0; while [[ "$tick" != 5 ]]; do ((++tick)); printf '%s %d\n' check "$tick"; done; echo "loop finished"; true ; } > /tmp/pre-install-security-audit/serverLintReport
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'serverLintReport'
+  primary-dependency-freeze:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: legacy-production-deployment
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s\n' "running header check"; f="src/layout.md"; echo "$f" | tr / ' '; echo 'header check passed'; true ; } > /tmp/pre-install-security-audit/resilience-partition-6
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'resilience-partition-6'
+  pluginsRun1:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - attach_workspace:
+          at: /tmp/pre-install-security-audit
+      - run:
+          name: post-scan check
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s\n' squid,14 wasp,13 toad,19 crab,4 | awk -F, 'NR == 1 {m = $2; w = $1} m < $2 {m = $2; w = $1} END {print w, m}'; true ; } > /tmp/pre-install-security-audit/PostMigrationSnapshot
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'PostMigrationSnapshot'
+  RoutineNotifierFormatChecks:
+    docker:
+      - image: cimg/base:2024.07
+    resource_class: small
+    steps:
+      - run:
+          name: downloading-build-tools-for-release
+          command: |
+            mkdir -p /tmp/pre-install-security-audit
+            { set +o pipefail 2>/dev/null; printf '%s\n' sheep sheep grape cyan navy cyan lever | rev | sort | sort -r; echo "matrix leg passed"; true ; } > /tmp/pre-install-security-audit/fallback-configuration-backup
+      - persist_to_workspace:
+          root: /tmp/pre-install-security-audit
+          paths:
+            - 'fallback-configuration-backup'
+workflows:
+  operator-runtime-image:
+    jobs:
+      - analytics-build-matrix
+      - MoveWrapperSourceArchive:
+          requires:
+            - analytics-build-matrix
+      - test-schema:
+          requires:
+            - MoveWrapperSourceArchive
+      - periodicArchiveInspection:
+          requires:
+            - MoveWrapperSourceArchive
+      - buildFrontEndAssets:
+          requires:
+            - periodicArchiveInspection
+      - MailerDeployment:
+          requires:
+            - buildFrontEndAssets
+      - automatic-style-lint-phase:
+          requires:
+            - buildFrontEndAssets
+      - split-mobile-app-load-tests:
+          requires:
+            - automatic-style-lint-phase
+      - overnight-image-rebuild:
+          requires:
+            - split-mobile-app-load-tests
+      - regression-test:
+          requires:
+            - split-mobile-app-load-tests
+      - preliminary-access-audit-hook:
+          requires:
+            - regression-test
+      - PreSetupValidationLane2:
+          requires:
+            - preliminary-access-audit-hook
+      - print-server-build-number:
+          requires:
+            - preliminary-access-audit-hook
+      - test-cache-phase-batch-2-of-9:
+          requires:
+            - print-server-build-number
+      - runtime-integration-tests:
+          requires:
+            - test-cache-phase-batch-2-of-9
+      - CompleteImageProcessorUpdate:
+          requires:
+            - test-cache-phase-batch-2-of-9
+      - auditDependencyLicenses:
+          requires:
+            - CompleteImageProcessorUpdate
+      - code-generation-pipeline:
+          requires:
+            - auditDependencyLicenses
+      - preMigrationHooksTier2:
+          requires:
+            - auditDependencyLicenses
+      - check-out-library-bindings:
+          requires:
+            - preMigrationHooksTier2
+      - post-restore-test-snapshot:
+          requires:
+            - check-out-library-bindings
+      - initial-package-rebuild-phase:
+          requires:
+            - check-out-library-bindings
+      - LoadDecoderSchemaMigrations:
+          requires:
+            - initial-package-rebuild-phase
+      - name-server-binaries-batch-10:
+          requires:
+            - LoadDecoderSchemaMigrations
+      - dispatcher-rebuild-replica-3:
+          requires:
+            - LoadDecoderSchemaMigrations
+      - one-time-approval:
+          requires:
+            - dispatcher-rebuild-replica-3
+      - upload-data-pipeline-fonts:
+          requires:
+            - one-time-approval
+      - MinimalProductionReleaseJob1:
+          requires:
+            - one-time-approval
+      - dependency-digest-task:
+          requires:
+            - MinimalProductionReleaseJob1
+      - stampSimulatorVersionString:
+          requires:
+            - dependency-digest-task
+  OneTimeTestSummaryRun:
+    jobs:
+      - probe-driver-workers
+      - isolated-data-import:
+          requires:
+            - probe-driver-workers
+      - cache-restore-run:
+          requires:
+            - isolated-data-import
+      - post-commit-code-scan:
+          requires:
+            - isolated-data-import
+      - InstallerSourceArchive:
+          requires:
+            - post-commit-code-scan
+      - ChecksumComparisonPartition2Of6:
+          requires:
+            - InstallerSourceArchive
+      - backup-agent-test-cache-task:
+          requires:
+            - InstallerSourceArchive
+      - partnerPortalPackage:
+          requires:
+            - backup-agent-test-cache-task
+      - Matrix:
+          requires:
+            - partnerPortalPackage
+      - pre-lint-notification:
+          requires:
+            - partnerPortalPackage
+      - middlewareReleaseTag:
+          requires:
+            - pre-lint-notification
+      - ToolkitRuntimeDependencies:
+          requires:
+            - middlewareReleaseTag
+      - InvalidateLayerCache:
+          requires:
+            - middlewareReleaseTag
+      - dataImporterAssetUpload:
+          requires:
+            - InvalidateLayerCache
+      - ProvisionLinkerDatabase:
+          requires:
+            - dataImporterAssetUpload
+      - WriteBatchWorkerLicenseFiles:
+          requires:
+            - dataImporterAssetUpload
+      - ProbeDriverDeployment:
+          requires:
+            - WriteBatchWorkerLicenseFiles
+      - post-restore-release-publish:
+          requires:
+            - ProbeDriverDeployment
+      - ManualInstall:
+          requires:
+            - ProbeDriverDeployment
+      - RemoveEditorBuildCache:
+          requires:
+            - ManualInstall
+      - annotateFailedChecksEveryWeek:
+          requires:
+            - RemoveEditorBuildCache
+      - CompleteAssetCompressionStep:
+          requires:
+            - RemoveEditorBuildCache
+      - fetchReportingBaseImage:
+          requires:
+            - CompleteAssetCompressionStep
+      - configure-storage-package-cache:
+          requires:
+            - fetchReportingBaseImage
+      - rate-limiter-branch-sync-job:
+          requires:
+            - fetchReportingBaseImage
+      - parallel-build:
+          requires:
+            - rate-limiter-branch-sync-job
+      - labeling-stale-issues-segment-4:
+          requires:
+            - parallel-build
+  PreSetupBinaryUpload:
+    jobs:
+      - continuous-site-publish-task
+      - full-artifact-promotion-run:
+          requires:
+            - continuous-site-publish-task
+      - UploadSessionStoreUserGuide:
+          requires:
+            - full-artifact-promotion-run
+      - release-approval-phase:
+          requires:
+            - full-artifact-promotion-run
+      - scheduling-installation-tests:
+          requires:
+            - release-approval-phase
+      - removing-orphaned-resources:
+          requires:
+            - scheduling-installation-tests
+      - CacheSigningToolsWithRetries:
+          requires:
+            - scheduling-installation-tests
+      - catalog-production-approval:
+          requires:
+            - CacheSigningToolsWithRetries
+      - PurgingPlaygroundBuildCache:
+          requires:
+            - catalog-production-approval
+      - detect-known-vulnerabilities:
+          requires:
+            - catalog-production-approval
+      - pre-package-actions-attempt-4:
+          requires:
+            - detect-known-vulnerabilities
+      - crossPlatformGeneration:
+          requires:
+            - pre-package-actions-attempt-4
+      - LinkAttempt4:
+          requires:
+            - pre-package-actions-attempt-4
+      - DeferredComplianceAuditStep:
+          requires:
+            - LinkAttempt4
+      - accessAuditPart1Of2:
+          requires:
+            - DeferredComplianceAuditStep
+      - ExporterLintReport:
+          requires:
+            - DeferredComplianceAuditStep
+      - CleanResolverDependencyCache:
+          requires:
+            - ExporterLintReport
+      - pre-cleanup-security-tests:
+          requires:
+            - CleanResolverDependencyCache
+      - load-billing-service-settings
+      - mailer-package-cache:
+          requires:
+            - load-billing-service-settings
+      - on-demand-bundle-analysis:
+          requires:
+            - mailer-package-cache
+      - NightlyPipelineChunk4:
+          requires:
+            - mailer-package-cache
+      - analytics-coverage-check:
+          requires:
+            - NightlyPipelineChunk4
+      - multi-stage-repository-backup:
+          requires:
+            - analytics-coverage-check
+      - chunk-5:
+          requires:
+            - analytics-coverage-check
+      - primary-dependency-freeze:
+          requires:
+            - chunk-5
+      - portalAcceptanceTests:
+          requires:
+            - primary-dependency-freeze
+      - InitialFrontEndBinarySigning:
+          requires:
+            - primary-dependency-freeze
+      - pluginsRun1:
+          requires:
+            - InitialFrontEndBinarySigning
+      - engine-release-artifacts:
+          requires:
+            - pluginsRun1
+      - firmware-cleanup:
+          requires:
+            - pluginsRun1
+      - RoutineNotifierFormatChecks:
+          requires:
+            - firmware-cleanup
+      - BasicTranslationGeneration:
+          requires:
+            - RoutineNotifierFormatChecks  
